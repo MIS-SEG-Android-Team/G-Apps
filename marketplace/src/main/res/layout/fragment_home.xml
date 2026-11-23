@@ -10,16 +10,18 @@
         android:layout_height="match_parent"
         android:fillViewport="true">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
 
+            <!-- DO NOT REMOVE, THIS MAY HELP WHEN PAGEANT VOTING IS URGENTLY NEEDED -->
             <LinearLayout
                 android:id="@+id/layout_headerhome"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:background="@color/white">
+                android:background="@color/white"
+                android:visibility="gone">
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/img_logo"
@@ -38,7 +40,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/abstractwihteorange"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:layout_width="match_parent"
@@ -62,12 +65,33 @@
                     app:layout_constraintBottom_toBottomOf="parent"/>
 
             </LinearLayout>
+            <!-- UNTIL THIS PART -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/mcv_banner"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                app:cardElevation="20dp"
+                app:cardBackgroundColor="@android:color/white"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintHeight_percent="0.2">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/guanzon_fest_banner_2027"
+                    android:scaleType="fitCenter"
+                    android:padding="20dp"/>
+
+            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:id="@+id/layout_products"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical">
+                android:layout_height="0dp"
+                android:orientation="vertical"
+                app:layout_constraintTop_toBottomOf="@+id/mcv_banner"
+                app:layout_constraintBottom_toBottomOf="parent">
 
                 <com.google.android.material.tabs.TabLayout
                     android:id="@+id/tab_products"
@@ -92,7 +116,7 @@
 
             </LinearLayout>
 
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.core.widget.NestedScrollView>
 
