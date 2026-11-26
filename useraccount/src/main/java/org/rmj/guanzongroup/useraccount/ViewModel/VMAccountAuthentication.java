@@ -26,7 +26,6 @@ public class VMAccountAuthentication extends AndroidViewModel {
     private final ConnectionUtil poConnect;
     private final AccountAuthentication poActAuth;
     private final AccountInfo poAccount;
-    private final Telephony poDevice;
     private String sMessage;
     private String cResult = "0";
     private String psOtpxxx = "";
@@ -39,7 +38,6 @@ public class VMAccountAuthentication extends AndroidViewModel {
         this.poConnect = new ConnectionUtil(application);
         this.poActAuth = new AccountAuthentication(application);
         this.poAccount = new AccountInfo(application);
-        this.poDevice = new Telephony(application);
     }
     public void LoginAccount(AccountAuthentication.LoginCredentials foCrednts, AuthenticationCallback foCallbck) {
         TaskExecutor.Execute(foCrednts, new OnTaskExecuteListener() {
@@ -101,6 +99,7 @@ public class VMAccountAuthentication extends AndroidViewModel {
             }
         });
     }
+
     public void RegisterAccount(AccountAuthentication.AccountCredentials foCrednts, AuthTransactionCallback foCallbck) {
         TaskExecutor.Execute(foCrednts, new OnTaskExecuteListener() {
             @Override
@@ -143,6 +142,7 @@ public class VMAccountAuthentication extends AndroidViewModel {
             }
         });
     }
+
     public void RetrievePassword(String fsEmailxx, AuthTransactionCallback foCallbck) {
         TaskExecutor.Execute(fsEmailxx, new OnTaskExecuteListener() {
             @Override
@@ -185,6 +185,55 @@ public class VMAccountAuthentication extends AndroidViewModel {
             }
         });
     }
+
+    public void VerifyPassword(String fsID, VerifyAccountCallback foCallback){
+
+        TaskExecutor.Execute(fsID, new OnTaskExecuteListener() {
+            @Override
+            public void OnPreExecute() {
+                foCallback.onLoad();
+            }
+
+            @Override
+            public Object DoInBackground(Object args) {
+
+                String[] laResult = new String[2];
+
+                if (!poConnect.isDeviceConnected()){
+                    laResult[0] = "";
+                    laResult[1] = poConnect.getMessage();
+                    return laResult;
+                }
+
+                poActAuth.SendVerification((String) args, new AccountAuthentication.OnVerifyPassword() {
+                    @Override
+                    public void OnVerified(String lsOTP) {
+                        laResult[0] = lsOTP;
+                        laResult[1] = "Account successfully verified";
+                    }
+
+                    @Override
+                    public void OnFailed(String lsMessage) {
+                        laResult[0] = "";
+                        laResult[1] = lsMessage;
+                    }
+                });
+                return laResult;
+            }
+
+            @Override
+            public void OnPostExecute(Object object) {
+
+                String[] laResult = (String[]) object;
+                if (laResult[0].isEmpty()){
+                    foCallback.onFailed(laResult[1]);
+                    return;
+                }
+                foCallback.onSuccess(laResult[1]);
+            }
+        });
+    }
+
     public void ActivateAccount(String Entry, String Otp, String Address, AuthTransactionCallback callback){
         if(Entry.equalsIgnoreCase(Otp)) {
             TaskExecutor.Execute(Address, new OnTaskExecuteListener() {
@@ -215,6 +264,7 @@ public class VMAccountAuthentication extends AndroidViewModel {
             callback.onFailed("Invalid OTP detected!");
         }
     }
+
     private Boolean Activate(String Address){
         try{
             String lsResponse = WebClient.httpsPostJSon(Address, new JSONObject().toString(), null);
@@ -240,6 +290,7 @@ public class VMAccountAuthentication extends AndroidViewModel {
             return false;
         }
     }
+
     private static void setCallBack(String fsResultx, AuthTransactionCallback foCallBck) {
         try {
             JSONObject loJson = new JSONObject(fsResultx);
@@ -266,5 +317,11 @@ public class VMAccountAuthentication extends AndroidViewModel {
         void onSuccess(String fsMessage);
         void onFailed(String fsMessage);
         void onVerifiy(String args1, String args2);
+    }
+
+    public interface VerifyAccountCallback {
+        void onLoad();
+        void onSuccess(String fsOTP);
+        void onFailed(String fsMessage);
     }
 }

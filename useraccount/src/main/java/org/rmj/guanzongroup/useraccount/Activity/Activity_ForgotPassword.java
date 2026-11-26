@@ -6,13 +6,18 @@ import androidx.lifecycle.ViewModelProvider;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.animation.AnimationUtils;
 import android.widget.Toast;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textview.MaterialTextView;
+
 import org.rmj.g3appdriver.etc.MessageBox;
 import org.rmj.g3appdriver.utils.Dialogs.Dialog_Loading;
 import org.rmj.guanzongroup.useraccount.Etc.LogType;
@@ -28,8 +33,15 @@ public class Activity_ForgotPassword extends AppCompatActivity {
     private MaterialToolbar toolbar;
     private Dialog_Loading poLoading;
     private MessageBox poDialogx;
-    private TextInputEditText tieEmail;
-    private MaterialButton btnResend;
+    private TextInputEditText tie_id, tie_newPassword;
+    private MaterialButton btn_change;
+
+    private View view_otp;
+    private TextInputEditText tie_otp1, tie_otp2, tie_otp3, tie_otp4, tie_otp5, tie_otp6;
+    private MaterialTextView mtv_resend;
+    private MaterialButton btn_submit, btn_cancel;
+
+    private String lsOTP = "";
 
     public boolean isClicked = false;
 
@@ -44,17 +56,9 @@ public class Activity_ForgotPassword extends AppCompatActivity {
 
         initViews();
         setUpToolbar();
+        initListener();
 
         poDialogx.initDialog();
-
-        btnResend.setOnClickListener(v -> {
-            if(!isClicked) {
-                isClicked = true;
-                retrievePassword();
-            } else {
-                Toast.makeText(Activity_ForgotPassword.this, "Please wait...", Toast.LENGTH_SHORT).show();
-            }
-        });
     }
 
     @Override
@@ -67,29 +71,221 @@ public class Activity_ForgotPassword extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
+        super.onBackPressed();
         finish();
     }
 
-    // Initialize this first before anything else.
     private void initViews() {
 
         poDialogx = new MessageBox(Activity_ForgotPassword.this);
 
         toolbar = findViewById(R.id.toolbar);
 
-        tieEmail = findViewById(R.id.tie_email);
-        btnResend = findViewById(R.id.btnResend);
+        tie_id = findViewById(R.id.tie_id);
+        tie_newPassword = findViewById(R.id.tie_newPassword);
+        btn_change = findViewById(R.id.btn_change);
+
+        view_otp = findViewById(R.id.view_otp);
+        tie_otp1 = view_otp.findViewById(R.id.tie_otp1);
+        tie_otp2 = view_otp.findViewById(R.id.tie_otp2);
+        tie_otp3 = view_otp.findViewById(R.id.tie_otp3);
+        tie_otp4 = view_otp.findViewById(R.id.tie_otp4);
+        tie_otp5 = view_otp.findViewById(R.id.tie_otp5);
+        tie_otp6 = view_otp.findViewById(R.id.tie_otp6);
+
+        mtv_resend = view_otp.findViewById(R.id.mtv_resend);
+
+        btn_submit = view_otp.findViewById(R.id.btn_submit);
+        btn_cancel = view_otp.findViewById(R.id.btn_cancel);
     }
 
-    // Initialize initViews() before this method.
     private void setUpToolbar() {
         setSupportActionBar(toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setTitle("");
     }
 
+    private boolean isDataValid(){
+
+        if (tie_id.getText() == null || tie_id.getText().toString().isEmpty()){
+            tie_id.requestFocus();
+            Toast.makeText(this, "Account ID is empty", Toast.LENGTH_SHORT).show();
+
+            return false;
+        }else if (tie_newPassword.getText() == null || tie_newPassword.getText().toString().isEmpty()) {
+            tie_newPassword.requestFocus();
+            Toast.makeText(this, "New password is empty", Toast.LENGTH_SHORT).show();
+
+            return false;
+        }else if (!tie_newPassword.getText().toString().matches("^[a-zA-Z0-9]+$")){
+            tie_newPassword.requestFocus();
+            Toast.makeText(this, "Password format is invalid", Toast.LENGTH_SHORT).show();
+
+            return false;
+        }
+        return true;
+    }
+
+    private void initListener(){
+
+        tie_otp1.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                if (charSequence.length() > 0) tie_otp2.requestFocus();
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+
+        tie_otp2.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                if (charSequence.length() > 0){
+                    tie_otp3.requestFocus();
+                }else {
+                    tie_otp1.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+
+        tie_otp3.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                if (charSequence.length() > 0){
+                    tie_otp4.requestFocus();
+                }else {
+                    tie_otp2.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+
+        tie_otp4.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                if (charSequence.length() > 0){
+                    tie_otp5.requestFocus();
+                }else {
+                    tie_otp3.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+
+        tie_otp5.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                if (charSequence.length() > 0){
+                    tie_otp6.requestFocus();
+                }else {
+                    tie_otp4.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+
+        tie_otp6.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+                if (charSequence.length() < 1){
+                    tie_otp5.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+
+        btn_change.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                if (!isDataValid()) return;
+
+                mViewModel.VerifyPassword(tie_id.getText().toString(), new VMAccountAuthentication.VerifyAccountCallback() {
+                    @Override
+                    public void onLoad() {
+                        poLoading.initDialog("Change Password", "Verifying account. Please wait . . ");
+                        poLoading.show();
+                    }
+
+                    @Override
+                    public void onSuccess(String fsOTP) {
+                        poLoading.dismiss();
+
+                        lsOTP = fsOTP;
+
+                        view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.anim_slide_up));
+                        view_otp.setVisibility(View.VISIBLE);
+                    }
+
+                    @Override
+                    public void onFailed(String fsMessage) {
+                        poLoading.dismiss();
+
+                        poDialogx.setIcon(R.drawable.baseline_error_24);
+                        poDialogx.setTitle("Change Password");
+                        poDialogx.setMessage(fsMessage);
+                        poDialogx.setPositiveButton("Okay", new MessageBox.DialogButton() {
+                            @Override
+                            public void OnButtonClick(View view, AlertDialog dialog) {
+                                dialog.dismiss();
+                            }
+                        });
+
+                        poDialogx.show();
+                    }
+                });
+
+            }
+        });
+
+        btn_cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.bounce_animation_down));
+                view_otp.setVisibility(View.GONE);
+            }
+        });
+    }
+
     private void retrievePassword() {
-        String lsEmailxx = Objects.requireNonNull(tieEmail.getText().toString().trim());
+
+        String lsEmailxx = Objects.requireNonNull(tie_id.getText().toString().trim());
         ForgotPasswordInfoModel infoModel = new ForgotPasswordInfoModel(LogType.EMAIL, lsEmailxx);
 
         if(infoModel.isDataNotEmpty()) {

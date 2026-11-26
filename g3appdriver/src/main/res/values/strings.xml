@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Guanzon Connect</string>
+    <string name="app_version">Guanzon Connect v7.08.18.29 a</string>
+    <string name="app_developer">MIS SEG</string>
     <string name="title_activity_dashboard">Activity_Dashboard</string>
     <string name="nav_header_desc">Navigation header</string>
 

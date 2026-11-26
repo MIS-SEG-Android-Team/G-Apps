@@ -15,6 +15,10 @@ import org.rmj.g3appdriver.dev.ServerRequest.WebClient;
 import org.rmj.g3appdriver.etc.AppConstants;
 import org.rmj.g3appdriver.etc.GuanzonAppConfig;
 import org.rmj.g3appdriver.lib.Version.AppVersion;
+import org.rmj.g3appdriver.utils.Task.OnTaskExecuteListener;
+import org.rmj.g3appdriver.utils.Task.TaskExecutor;
+
+import java.util.Random;
 
 public class AccountAuthentication {
     private static final String TAG = AccountAuthentication.class.getSimpleName();
@@ -230,6 +234,7 @@ public class AccountAuthentication {
             }
         }
     }
+
     public void RegisterAccount(AccountCredentials credentials, OnCreateAccountCallback callback) throws Exception{
         if(!credentials.isDataValid()){
             callback.OnFailedRegister(credentials.getMessage());
@@ -252,6 +257,7 @@ public class AccountAuthentication {
             }
         }
     }
+
     public void RetrievePassword(String email, OnRetrievePasswordCallback callback) throws Exception{
         if(email.isEmpty()){
             callback.OnFailedRetrieve("Please enter email.");
@@ -276,17 +282,66 @@ public class AccountAuthentication {
         }
     }
 
+    public void SendVerification(String fsID, OnVerifyPassword foCallback){
+
+        try{
+
+            String lsOTP = String.valueOf(100000 + new Random().nextInt(900000));
+            if (lsOTP == null || lsOTP.isEmpty()){
+                foCallback.OnFailed("OTP not initialized properly");
+                return;
+            }else if (lsOTP.length() != 6 ){
+                foCallback.OnFailed("Invalid OTP generated");
+                return;
+            }
+
+            JSONObject params = new JSONObject();
+            params.put("id", fsID);
+            params.put("otp", lsOTP);
+
+            String lsResponse = WebClient.httpsPostJSon(poApi.getUrlVerifyAccount(), params.toString(), poHeaders.getHeaders());
+            if(lsResponse == null){
+                foCallback.OnFailed("Server no response");
+            } else {
+
+                JSONObject loResponse = new JSONObject(lsResponse);
+
+                String lsResult = loResponse.getString("result");
+                if(lsResult.equalsIgnoreCase("error")){
+
+                    JSONObject loError = loResponse.getJSONObject("error");
+                    foCallback.OnFailed(loError.getString("message"));
+
+                    return;
+                }
+
+                foCallback.OnVerified(loResponse.getString("otp"));
+            }
+
+        }catch (Exception e){
+            foCallback.OnFailed(e.getMessage());
+        }
+    }
+
+
     public interface OnLoginCallback{
         void OnSuccessLogin(String message);
         void OnFailedLogin(String message);
         void OnAccountVerification(String args, String args1);
     }
+
     public interface OnCreateAccountCallback{
         void OnSuccessRegister(String message);
         void OnFailedRegister(String message);
     }
+
     public interface OnRetrievePasswordCallback{
         void OnSuccessRetrieve(String message);
         void OnFailedRetrieve(String message);
+    }
+
+    public interface OnVerifyPassword{
+        void OnVerified(String lsOTP);
+        void OnFailed(String lsMessage);
     }
 }
