@@ -33,7 +33,6 @@ public class VMAccountAuthentication extends AndroidViewModel {
 
     public VMAccountAuthentication(@NonNull Application application) {
         super(application);
-        Log.e(TAG, "Initialized");
 
         this.poConnect = new ConnectionUtil(application);
         this.poActAuth = new AccountAuthentication(application);
@@ -197,25 +196,28 @@ public class VMAccountAuthentication extends AndroidViewModel {
             @Override
             public Object DoInBackground(Object args) {
 
-                String[] laResult = new String[2];
+                String[] laResult = new String[3];
 
                 if (!poConnect.isDeviceConnected()){
                     laResult[0] = "";
-                    laResult[1] = poConnect.getMessage();
+                    laResult[1] = "";
+                    laResult[2] = poConnect.getMessage();
                     return laResult;
                 }
 
                 poActAuth.SendVerification((String) args, new AccountAuthentication.OnVerifyPassword() {
                     @Override
-                    public void OnVerified(String lsOTP) {
+                    public void OnVerified(String lsOTP, String lsUserIDxx) {
                         laResult[0] = lsOTP;
-                        laResult[1] = "Account successfully verified";
+                        laResult[1] = lsUserIDxx;
+                        laResult[2] = "Account successfully verified";
                     }
 
                     @Override
                     public void OnFailed(String lsMessage) {
                         laResult[0] = "";
-                        laResult[1] = lsMessage;
+                        laResult[1] = "";
+                        laResult[2] = lsMessage;
                     }
                 });
                 return laResult;
@@ -225,11 +227,58 @@ public class VMAccountAuthentication extends AndroidViewModel {
             public void OnPostExecute(Object object) {
 
                 String[] laResult = (String[]) object;
-                if (laResult[0].isEmpty()){
-                    foCallback.onFailed(laResult[1]);
+                if (laResult[0].isEmpty() && laResult[1].isEmpty()){
+                    foCallback.onFailed(laResult[2]);
                     return;
                 }
-                foCallback.onSuccess(laResult[1]);
+                foCallback.onSuccess(laResult[0], laResult[1]);
+            }
+        });
+    }
+
+    public void ForgotPassword(String fsPassword, String fsUserId, ForgotPasswordCallback foCallback){
+
+        TaskExecutor.Execute(new String[]{fsPassword, fsUserId}, new OnTaskExecuteListener() {
+            @Override
+            public void OnPreExecute() {
+                foCallback.onLoad();
+            }
+
+            @Override
+            public Object DoInBackground(Object args) {
+
+                Object[] laResult = new Object[2];
+                if (!poConnect.isDeviceConnected()){
+                    laResult[0] = false;
+                    laResult[1] = poConnect.getMessage();
+                }else {
+
+                    String[] params = (String[]) args;
+                    poActAuth.ForgotPassword(params[0], params[1], new AccountAuthentication.OnForgotPassword() {
+                        @Override
+                        public void OnSucessForgot() {
+                            laResult[0] = true;
+                            laResult[1] = "Successfully forgot password";
+                        }
+
+                        @Override
+                        public void OnFailedForgot(String lsMessage) {
+                            laResult[0] = false;
+                            laResult[1] = lsMessage;
+                        }
+                    });
+                }
+                return laResult;
+            }
+
+            @Override
+            public void OnPostExecute(Object object) {
+                Object[] result = (Object[]) object;
+                if (!((Boolean) result[0])){
+                    foCallback.onFailed((String) result[1]);
+                    return;
+                }
+                foCallback.onSuccess();
             }
         });
     }
@@ -321,7 +370,13 @@ public class VMAccountAuthentication extends AndroidViewModel {
 
     public interface VerifyAccountCallback {
         void onLoad();
-        void onSuccess(String fsOTP);
+        void onSuccess(String fsOTP, String lsUserIDxx);
         void onFailed(String fsMessage);
+    }
+
+    public interface ForgotPasswordCallback {
+        void onLoad();
+        void onSuccess();
+        void onFailed(String message);
     }
 }

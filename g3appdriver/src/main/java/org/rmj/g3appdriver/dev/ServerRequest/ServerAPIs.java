@@ -16,9 +16,9 @@ public class ServerAPIs {
     private static final String REGISTRATION = SECURITY + "signup.php";
     private static final String RETRIEVE_PASSWORD = SECURITY + "forgotpswd.php";
     private static final String URL_SUBMIT_APP_VERSION = SECURITY + "updateUserAppVersion.php";
+    private static final String URL_CHECK_APP_VERSION = SECURITY + "app_date_checker.php";
     private static final String URL_VERIFY_ACCOUNT = SECURITY + "send_verification_code.php";
 
-    private static final String URL_CHECK_APP_VERSION = GCARD + "version_checker.php";
     private static final String URL_ADD_NEW_GCARD = GCARD + "add_gcardnumber.php";
     private static final String URL_IMPORT_PROMOLINK = GCARD + "import_promo_link.php";
     private static final String URL_IMPORT_PLACE_ORDER = GCARD + "import_placed_orders.php";
@@ -149,13 +149,6 @@ public class ServerAPIs {
             return LOCAL + RETRIEVE_PASSWORD;
         }
         return LIVE + RETRIEVE_PASSWORD;
-    }
-
-    public String getCheckAppVersionAPI() {
-        if(isTestUnit){
-            return LOCAL + URL_CHECK_APP_VERSION;
-        }
-        return LIVE + URL_CHECK_APP_VERSION;
     }
 
     public String getAddNewGCardAPI() {
@@ -857,5 +850,12 @@ public class ServerAPIs {
             return LOCAL + URL_VERIFY_ACCOUNT;
         }
         return LIVE + URL_VERIFY_ACCOUNT;
+    }
+
+    public String getUrlCheckAppVersion() {
+        if(isTestUnit) {
+            return LOCAL + URL_CHECK_APP_VERSION;
+        }
+        return LIVE + URL_CHECK_APP_VERSION;
     }
 }

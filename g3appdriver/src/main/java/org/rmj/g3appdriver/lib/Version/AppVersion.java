@@ -3,10 +3,8 @@ package org.rmj.g3appdriver.lib.Version;
 import static org.rmj.g3appdriver.etc.AppConstants.getLocalMessage;
 
 import android.content.Context;
-import android.util.Log;
 
 import org.json.JSONObject;
-import org.rmj.g3appdriver.dev.ServerRequest.APILocation;
 import org.rmj.g3appdriver.dev.ServerRequest.HttpHeaders;
 import org.rmj.g3appdriver.dev.ServerRequest.ServerAPIs;
 import org.rmj.g3appdriver.dev.ServerRequest.WebClient;
@@ -29,11 +27,14 @@ public class AppVersion {
         this.poApi = new ServerAPIs(loConfig.getTestCase());
         this.poHeaders = new HttpHeaders(context);
     }
+
     public String getMessage() {
         return message;
     }
-    public boolean SubmitUserAppVersion(){
+
+    public void SubmitUserAppVersion(){
         try{
+
             JSONObject params = new JSONObject();
             params.put("sUserIDxx", loAccount.getUserID());
             params.put("sProdctID", loConfig.getProductID());
@@ -41,6 +42,33 @@ public class AppVersion {
             params.put("sAppVersn", loConfig.getAppversionCode());
 
             String lsResponse = WebClient.httpsPostJSon(poApi.getUrlSubmitAppVersion(), params.toString(), poHeaders.getHeaders());
+            if (lsResponse == null) {
+                message = "Server no response";
+                return;
+            }
+
+            JSONObject loResponse = new JSONObject(lsResponse);
+            String lsResult = loResponse.getString("result");
+
+            if (lsResult.equalsIgnoreCase("success")) {
+                message = "User app version updated";
+            }else {
+                JSONObject loError = loResponse.getJSONObject("error");
+                message = loError.getString("message");
+            }
+        } catch (Exception e){
+            message = getLocalMessage(e);
+        }
+    }
+
+    public boolean CheckAppVersion(String fsVrsn){
+
+        try{
+
+            JSONObject params = new JSONObject();
+            params.put("sAppvrsn", fsVrsn);
+
+            String lsResponse = WebClient.httpsPostJSon(poApi.getUrlCheckAppVersion(), params.toString(), poHeaders.getHeaders());
             if (lsResponse == null) {
                 message = "Server no response";
                 return false;
@@ -61,5 +89,6 @@ public class AppVersion {
             message = getLocalMessage(e);
             return false;
         }
+
     }
 }

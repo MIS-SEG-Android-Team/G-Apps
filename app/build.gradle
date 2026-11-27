@@ -8,8 +8,8 @@ android {
         applicationId "org.rmj.guanzongroup.gconnect"
         minSdk 24
         targetSdk 36
-        versionCode 32
-        versionName "Guanzon Connect v7.08.18.29 a"
+        versionCode 33
+        versionName "Guanzon Connect v7.08.19.30 a" //08->major revisions, 19->new features, 30->bugs
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true

@@ -8,16 +8,23 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 
+import org.json.JSONObject;
 import org.rmj.g3appdriver.dev.Repositories.RAddressMobile;
 import org.rmj.g3appdriver.dev.Repositories.RNotificationInfo;
 import org.rmj.g3appdriver.dev.Repositories.ROrder;
 import org.rmj.g3appdriver.dev.Repositories.RProduct;
+import org.rmj.g3appdriver.dev.ServerRequest.ServerAPIs;
+import org.rmj.g3appdriver.dev.ServerRequest.WebClient;
 import org.rmj.g3appdriver.etc.AppConstants;
+import org.rmj.g3appdriver.etc.ConnectionUtil;
 import org.rmj.g3appdriver.etc.GuanzonAppConfig;
 import org.rmj.g3appdriver.lib.Account.AccountInfo;
 import org.rmj.g3appdriver.lib.GCardCore.GCardSystem;
 import org.rmj.g3appdriver.lib.GCardCore.iGCardSystem;
+import org.rmj.g3appdriver.lib.Version.AppVersion;
+import org.rmj.g3appdriver.utils.Task.OnDoBackgroundTaskListener;
 import org.rmj.g3appdriver.utils.Task.OnLoadApplicationListener;
+import org.rmj.g3appdriver.utils.Task.OnTaskExecuteListener;
 import org.rmj.g3appdriver.utils.Task.TaskExecutor;
 
 import java.util.ArrayList;
@@ -26,15 +33,21 @@ import java.util.List;
 public class VMSplashScreen extends AndroidViewModel {
     private static final String TAG = VMSplashScreen.class.getSimpleName();
     private final Context mContext;
+    private final ConnectionUtil loConnect;
+    private final AppVersion loVrsn;
     private final GuanzonAppConfig loConfig;
     private final RAddressMobile loAddress;
     private final RProduct loProduct;
+
+    private String message;
 
     public VMSplashScreen(@NonNull Application application) {
         super(application);
         this.mContext = application;
 
         loConfig = new GuanzonAppConfig(mContext);
+        loConnect = new ConnectionUtil(mContext);
+        loVrsn = new AppVersion(mContext);
         loAddress = new RAddressMobile(mContext);
         loProduct = new RProduct(mContext);
 
@@ -42,14 +55,9 @@ public class VMSplashScreen extends AndroidViewModel {
         loConfig.setClientID(AppConstants.APP_CLIENT);
         loConfig.setIfPermissionsGranted(true);
 
-        loConfig.setTestCase(false);
+        loConfig.setTestCase(true);
     }
-    public void setsAppVrsnCd(String sAppVrsnCd){
-        loConfig.setAppversionCode(sAppVrsnCd);
-    }
-    public void setsAppVrsnNm(String sAppVrsnNm){
-        loConfig.setAppversionName(sAppVrsnNm);
-    }
+
     public List<String> GetPermissions(){
         List<String> laPermissions = new ArrayList<>();
         laPermissions.add(Manifest.permission.POST_NOTIFICATIONS);
@@ -63,7 +71,46 @@ public class VMSplashScreen extends AndroidViewModel {
 
         return laPermissions;
     }
+
+    public void CheckInstalledVersion(String fsVersion, OnCheckVersion foCallback){
+
+        TaskExecutor.Execute(fsVersion, new OnDoBackgroundTaskListener() {
+
+            @Override
+            public Object DoInBackground(Object args) {
+
+                if (!loConnect.isDeviceConnected()){
+                    message = loConnect.getMessage();
+                    return false;
+                } else if (!loVrsn.CheckAppVersion((String) args)) {
+                    message = loVrsn.getMessage();
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void OnPostExecute(Object object) {
+
+                if (!((Boolean) object)){
+                    foCallback.OnOutdated(message);
+                    return;
+                }
+                foCallback.OnUpdated();
+            }
+        });
+    }
+
+    public void setsAppVrsnCd(String sAppVrsnCd){
+        loConfig.setAppversionCode(sAppVrsnCd);
+    }
+
+    public void setsAppVrsnNm(String sAppVrsnNm){
+        loConfig.setAppversionName(sAppVrsnNm);
+    }
+
     public void InitializeData(OnInitializeData listener){
+
         GCardSystem.GCardSystemCallback poCallback = new GCardSystem.GCardSystemCallback() {
             @Override
             public void OnSuccess(String args) {
@@ -142,10 +189,16 @@ public class VMSplashScreen extends AndroidViewModel {
         });
         loTask.Execute();
     }
+
     public interface OnInitializeData{
         void OnLoad(String args);
         void OnProgress(String args, int progress);
         void OnFinished(String args);
+    }
+
+    public interface OnCheckVersion{
+        void OnUpdated();
+        void OnOutdated(String message);
     }
 
 }

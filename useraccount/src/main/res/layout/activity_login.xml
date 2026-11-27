@@ -5,6 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:paddingBottom="10dp"
     tools:context=".Activity.Activity_Login">
 
     <com.google.android.material.card.MaterialCardView
@@ -164,5 +165,8 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <include
+        layout="@layout/layout_developer"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

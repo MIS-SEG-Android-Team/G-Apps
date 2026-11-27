@@ -315,11 +315,42 @@ public class AccountAuthentication {
                     return;
                 }
 
-                foCallback.OnVerified(loResponse.getString("otp"));
+                foCallback.OnVerified(loResponse.getString("otp"), loResponse.getString("userid"));
             }
 
         }catch (Exception e){
             foCallback.OnFailed(e.getMessage());
+        }
+    }
+
+    public void ForgotPassword(String fsPassword, String fsUserID, OnForgotPassword foCallback){
+
+        try{
+
+            JSONObject params = new JSONObject();
+            params.put("newpswd", fsPassword);
+            params.put("sUserIDxx", fsUserID);
+
+            String lsResponse = WebClient.httpsPostJSon(poApi.getChangePasswordAPI(), params.toString(), poHeaders.getHeaders());
+            if(lsResponse == null){
+                foCallback.OnFailedForgot("Server no response");
+            } else {
+
+                JSONObject loResponse = new JSONObject(lsResponse);
+
+                String lsResult = loResponse.getString("result");
+                if(lsResult.equalsIgnoreCase("error")){
+
+                    JSONObject loError = loResponse.getJSONObject("error");
+                    foCallback.OnFailedForgot(loError.getString("message"));
+
+                    return;
+                }
+                foCallback.OnSucessForgot();
+            }
+
+        }catch (Exception e){
+            foCallback.OnFailedForgot(e.getMessage());
         }
     }
 
@@ -341,7 +372,12 @@ public class AccountAuthentication {
     }
 
     public interface OnVerifyPassword{
-        void OnVerified(String lsOTP);
+        void OnVerified(String lsOTP, String lsUserIDx);
         void OnFailed(String lsMessage);
+    }
+
+    public interface OnForgotPassword{
+        void OnSucessForgot();
+        void OnFailedForgot(String lsMessage);
     }
 }

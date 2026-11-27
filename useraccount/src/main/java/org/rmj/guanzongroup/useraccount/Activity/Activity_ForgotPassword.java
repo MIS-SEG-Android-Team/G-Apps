@@ -8,6 +8,7 @@ import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.AnimationUtils;
@@ -41,7 +42,7 @@ public class Activity_ForgotPassword extends AppCompatActivity {
     private MaterialTextView mtv_resend;
     private MaterialButton btn_submit, btn_cancel;
 
-    private String lsOTP = "";
+    private String lsOTP = "", lsUserID = "";
 
     public boolean isClicked = false;
 
@@ -53,6 +54,9 @@ public class Activity_ForgotPassword extends AppCompatActivity {
 
         mViewModel = new ViewModelProvider(Activity_ForgotPassword.this)
                 .get(VMAccountAuthentication.class);
+
+        poLoading = new Dialog_Loading(Activity_ForgotPassword.this);
+        poDialogx = new MessageBox(Activity_ForgotPassword.this);
 
         initViews();
         setUpToolbar();
@@ -124,6 +128,59 @@ public class Activity_ForgotPassword extends AppCompatActivity {
             return false;
         }
         return true;
+    }
+
+    private void clearOTPs(){
+        tie_otp1.setText("");
+        tie_otp2.setText("");
+        tie_otp3.setText("");
+        tie_otp4.setText("");
+        tie_otp5.setText("");
+        tie_otp6.setText("");
+
+        tie_otp1.requestFocus();
+    }
+
+    private void sendVerification(){
+
+        mViewModel.VerifyPassword(tie_id.getText().toString(), new VMAccountAuthentication.VerifyAccountCallback() {
+            @Override
+            public void onLoad() {
+                poLoading.initDialog("Forgot Password", "Verifying account. Please wait . . ");
+                poLoading.show();
+            }
+
+            @Override
+            public void onSuccess(String fsOTP, String fsUserID) {
+                poLoading.dismiss();
+
+                lsOTP = fsOTP;
+                lsUserID = fsUserID;
+
+                view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.anim_slide_down));
+                view_otp.setVisibility(View.VISIBLE);
+
+                clearOTPs();
+            }
+
+            @Override
+            public void onFailed(String fsMessage) {
+                poLoading.dismiss();
+
+                poDialogx.setIcon(R.drawable.baseline_error_24);
+                poDialogx.setTitle("Forgot Password");
+                poDialogx.setMessage(fsMessage);
+                poDialogx.setPositiveButton("Okay", new MessageBox.DialogButton() {
+                    @Override
+                    public void OnButtonClick(View view, AlertDialog dialog) {
+                        dialog.dismiss();
+                    }
+                });
+
+                poDialogx.show();
+            }
+        });
+
     }
 
     private void initListener(){
@@ -235,49 +292,118 @@ public class Activity_ForgotPassword extends AppCompatActivity {
             public void onClick(View view) {
 
                 if (!isDataValid()) return;
+                sendVerification();
+            }
+        });
 
-                mViewModel.VerifyPassword(tie_id.getText().toString(), new VMAccountAuthentication.VerifyAccountCallback() {
+        mtv_resend.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                poDialogx.setTitle("Forgot Password");
+                poDialogx.setIcon(R.drawable.ic_baseline_confirmation_pin_24);
+                poDialogx.setMessage("Resend again another code?");
+                poDialogx.setPositiveButton("No", new MessageBox.DialogButton() {
+                    @Override
+                    public void OnButtonClick(View view, AlertDialog dialog) {
+                        dialog.dismiss();
+                    }
+                });
+                poDialogx.setNegativeButton("Yes", new MessageBox.DialogButton() {
+                    @Override
+                    public void OnButtonClick(View view, AlertDialog dialog) {
+                        dialog.dismiss();
+                        sendVerification();
+                    }
+                });
+
+                poDialogx.show();
+            }
+        });
+
+        btn_submit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                String lsFinalOTP = "";
+                if (tie_otp1.getText() == null || tie_otp1.getText().toString().isEmpty()){
+                    tie_otp1.requestFocus();
+                    return;
+                }else if (tie_otp2.getText() == null || tie_otp2.getText().toString().isEmpty()){
+                    tie_otp2.requestFocus();
+                    return;
+                }else if (tie_otp3.getText() == null || tie_otp3.getText().toString().isEmpty()){
+                    tie_otp3.requestFocus();
+                    return;
+                }else if (tie_otp4.getText() == null || tie_otp4.getText().toString().isEmpty()){
+                    tie_otp4.requestFocus();
+                    return;
+                }else if (tie_otp5.getText() == null || tie_otp5.getText().toString().isEmpty()){
+                    tie_otp5.requestFocus();
+                    return;
+                }else if (tie_otp6.getText() == null || tie_otp6.getText().toString().isEmpty()){
+                    tie_otp6.requestFocus();
+                    return;
+                }
+
+                lsFinalOTP = tie_otp1.getText().toString() + tie_otp2.getText().toString() + tie_otp3.getText().toString() +
+                        tie_otp4.getText().toString() + tie_otp5.getText().toString() + tie_otp6.getText().toString();
+
+                if (!lsFinalOTP.equalsIgnoreCase(lsOTP)){
+                    clearOTPs();
+                    return;
+                }
+
+                mViewModel.ForgotPassword(tie_newPassword.getText().toString(), lsUserID, new VMAccountAuthentication.ForgotPasswordCallback() {
                     @Override
                     public void onLoad() {
-                        poLoading.initDialog("Change Password", "Verifying account. Please wait . . ");
+                        poLoading.initDialog("Forgot Password", "Updating password. Please wait . .");
                         poLoading.show();
                     }
 
                     @Override
-                    public void onSuccess(String fsOTP) {
+                    public void onSuccess() {
                         poLoading.dismiss();
 
-                        lsOTP = fsOTP;
-
-                        view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.anim_slide_up));
-                        view_otp.setVisibility(View.VISIBLE);
-                    }
-
-                    @Override
-                    public void onFailed(String fsMessage) {
-                        poLoading.dismiss();
-
-                        poDialogx.setIcon(R.drawable.baseline_error_24);
-                        poDialogx.setTitle("Change Password");
-                        poDialogx.setMessage(fsMessage);
+                        poDialogx.setIcon(R.drawable.ic_baseline_message_24);
+                        poDialogx.setTitle("Forgot Password");
+                        poDialogx.setMessage("Password updated successfully");
                         poDialogx.setPositiveButton("Okay", new MessageBox.DialogButton() {
                             @Override
                             public void OnButtonClick(View view, AlertDialog dialog) {
                                 dialog.dismiss();
+                                finish();
                             }
                         });
+                        poDialogx.show();
+                    }
 
+                    @Override
+                    public void onFailed(String message) {
+                        poLoading.dismiss();
+
+                        poDialogx.setIcon(R.drawable.baseline_error_24);
+                        poDialogx.setTitle("Forgot Password");
+                        poDialogx.setMessage(message);
+                        poDialogx.setPositiveButton("Okay", new MessageBox.DialogButton() {
+                            @Override
+                            public void OnButtonClick(View view, AlertDialog dialog) {
+                                dialog.dismiss();
+
+                                view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.anim_slide_down));
+                                view_otp.setVisibility(View.GONE);
+                            }
+                        });
                         poDialogx.show();
                     }
                 });
-
             }
         });
 
         btn_cancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.bounce_animation_down));
+                view_otp.setAnimation(AnimationUtils.loadAnimation(Activity_ForgotPassword.this, R.anim.anim_slide_down));
                 view_otp.setVisibility(View.GONE);
             }
         });
