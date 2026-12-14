@@ -55,7 +55,7 @@ public class ConnectionUtil {
         {
             String lsAddress;
             if(new GuanzonAppConfig(context).getTestCase()){
-                lsAddress = "http://192.165.10.237/GMC%20SEG%20Folder%20-%20PHP/eclipse-workspace/apps/";
+                lsAddress = "http://192.165.10.107/GMC%20SEG%20Folder%20-%20PHP/eclipse-workspace/apps/";
             } else {
                 lsAddress = "https://apps.guanzongroup.com.ph";
             }

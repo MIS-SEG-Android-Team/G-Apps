@@ -55,7 +55,7 @@ public class VMSplashScreen extends AndroidViewModel {
         loConfig.setClientID(AppConstants.APP_CLIENT);
         loConfig.setIfPermissionsGranted(true);
 
-        loConfig.setTestCase(true);
+        loConfig.setTestCase(false);
     }
 
     public List<String> GetPermissions(){

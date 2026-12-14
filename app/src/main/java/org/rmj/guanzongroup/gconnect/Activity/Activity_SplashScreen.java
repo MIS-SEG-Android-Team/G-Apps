@@ -142,7 +142,7 @@ public class Activity_SplashScreen extends AppCompatActivity {
                                 case "mp_order":
                                     String lsOrderIDx = getIntent().getStringExtra("sOrderIDx");
                                     loIntent.putExtra("notification", "mp_order");
-                                    loIntent.putExtra("sOrderIDx", lsOrderIDx);
+                                     loIntent.putExtra("sOrderIDx", lsOrderIDx);
                                     break;
                                 case "panalo":
                                     String lsPanaloxx = getIntent().getStringExtra("panalo");
