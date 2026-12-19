@@ -1,7 +1,6 @@
 package org.rmj.g3appdriver.dev.ServerRequest;
 
 import static org.rmj.g3appdriver.dev.ServerRequest.APILocation.GCARD;
-import static org.rmj.g3appdriver.dev.ServerRequest.APILocation.GCARDs;
 import static org.rmj.g3appdriver.dev.ServerRequest.APILocation.LIVE;
 import static org.rmj.g3appdriver.dev.ServerRequest.APILocation.LOCAL;
 import static org.rmj.g3appdriver.dev.ServerRequest.APILocation.SECURITY;
@@ -16,8 +15,10 @@ public class ServerAPIs {
     private static final String RESEND_OTP = SECURITY + "send_otp.php";
     private static final String REGISTRATION = SECURITY + "signup.php";
     private static final String RETRIEVE_PASSWORD = SECURITY + "forgotpswd.php";
+    private static final String URL_SUBMIT_APP_VERSION = SECURITY + "updateUserAppVersion.php";
+    private static final String URL_CHECK_APP_VERSION = SECURITY + "app_date_checker.php";
+    private static final String URL_VERIFY_ACCOUNT = SECURITY + "send_verification_code.php";
 
-    private static final String URL_CHECK_APP_VERSION = GCARD + "version_checker.php";
     private static final String URL_ADD_NEW_GCARD = GCARD + "add_gcardnumber.php";
     private static final String URL_IMPORT_PROMOLINK = GCARD + "import_promo_link.php";
     private static final String URL_IMPORT_PLACE_ORDER = GCARD + "import_placed_orders.php";
@@ -33,7 +34,12 @@ public class ServerAPIs {
     private static final String URL_REQUEST_AVAIL_POINTS = GCARD + "request_avl_points.php";
     private static final String URL_PLACE_ODER = GCARD + "place_order.php";
     private static final String URL_CANCEL_ORDER = GCARD + "cancel_order_item.php";
-    private static final String URL_IMPORT_EVENTS = GCARDs + "import_events.php";
+    private static final String URL_IMPORT_EVENTS = GCARD + "import_events.php";
+    private static final String URL_IMPORT_SUB_EVENTS = "gfest/getEvents.php";
+    private static final String URL_IMPORT_EVENTS_PAGEANT = "gfest/getContests.php";
+    private static final String URL_IMPORT_EVENTS_CANDIDATES = "gfest/getContestParticipantsMeta.php";
+    private static final String URL_IMPORT_VOTE_LOGS = "gfest/getVotes.php";
+    private static final String URL_IMPORT_SUBMIT_VOTES = "gfest/postSubmitVote.php";
     private static final String URL_CHANGE_PASSWORD = SECURITY + "acctupdate.php";
     private static final String URL_REQUEST_DEVICES = SECURITY + "acctdevice.php";
     private static final String URL_CLIENT_LOGIN = SECURITY + "signin.php";
@@ -118,6 +124,7 @@ public class ServerAPIs {
     private static final String URL_IMPORT_TERM_CATEGORY = "integsys/param/download_mc_term_category.php";
     private static final String URL_IMPORT_BRANCHES = "integsys/param/download_branch.php";
     private static final String URL_IMPORT_TOWN = "integsys/param/download_town.php";
+    private static final String URL_IMPORT_GCARD_POINTS = GCARD + "dgcard_points_request.php";
 
     public ServerAPIs(boolean isUnitTest) {
         this.isTestUnit = isUnitTest;
@@ -142,13 +149,6 @@ public class ServerAPIs {
             return LOCAL + RETRIEVE_PASSWORD;
         }
         return LIVE + RETRIEVE_PASSWORD;
-    }
-
-    public String getCheckAppVersionAPI() {
-        if(isTestUnit){
-            return LOCAL + URL_CHECK_APP_VERSION;
-        }
-        return LIVE + URL_CHECK_APP_VERSION;
     }
 
     public String getAddNewGCardAPI() {
@@ -261,6 +261,41 @@ public class ServerAPIs {
             return LOCAL + URL_IMPORT_EVENTS;
         }
         return LIVE + URL_IMPORT_EVENTS;
+    }
+
+    public String getImportSubEvents() {
+        if(isTestUnit){
+            return LOCAL + URL_IMPORT_SUB_EVENTS;
+        }
+        return LIVE + URL_IMPORT_SUB_EVENTS;
+    }
+
+    public String getImportTabulationEventsAPI() {
+        if(isTestUnit){
+            return LOCAL + URL_IMPORT_EVENTS_PAGEANT;
+        }
+        return LIVE + URL_IMPORT_EVENTS_PAGEANT;
+    }
+
+    public String getImportCandidatesAPI() {
+        if(isTestUnit){
+            return LOCAL + URL_IMPORT_EVENTS_CANDIDATES;
+        }
+        return LIVE + URL_IMPORT_EVENTS_CANDIDATES;
+    }
+
+    public String getImportVoteLogsAPI() {
+        if(isTestUnit){
+            return LOCAL + URL_IMPORT_VOTE_LOGS;
+        }
+        return LIVE + URL_IMPORT_VOTE_LOGS;
+    }
+
+    public String getSubmitVotesAPI() {
+        if(isTestUnit){
+            return LOCAL + URL_IMPORT_SUBMIT_VOTES;
+        }
+        return LIVE + URL_IMPORT_SUBMIT_VOTES;
     }
 
     public String getChangePasswordAPI() {
@@ -796,5 +831,31 @@ public class ServerAPIs {
         return LIVE + URL_IMPORT_TOWN;
     }
 
+    public String getUrlImportGcardPoints() {
+        if(isTestUnit){
+            return LOCAL + URL_IMPORT_GCARD_POINTS;
+        }
+        return LIVE + URL_IMPORT_GCARD_POINTS;
+    }
 
+    public String getUrlSubmitAppVersion() {
+        if(isTestUnit) {
+            return LOCAL + URL_SUBMIT_APP_VERSION;
+        }
+        return LIVE + URL_SUBMIT_APP_VERSION;
+    }
+
+    public String getUrlVerifyAccount() {
+        if(isTestUnit) {
+            return LOCAL + URL_VERIFY_ACCOUNT;
+        }
+        return LIVE + URL_VERIFY_ACCOUNT;
+    }
+
+    public String getUrlCheckAppVersion() {
+        if(isTestUnit) {
+            return LOCAL + URL_CHECK_APP_VERSION;
+        }
+        return LIVE + URL_CHECK_APP_VERSION;
+    }
 }
